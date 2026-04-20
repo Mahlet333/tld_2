@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Child-Caregiver Co-Regulation Explorer · ADECA · NYU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Row 1: Header ─────────────────────────────────────────── -->
+  <header id="header">
+    <div class="header-left">
+      <h1>Child-Caregiver Co-Regulation Explorer</h1>
+      <div class="subtitle">Abu Dhabi Early Childhood Authority · TLD Lab · NYU Abu Dhabi · N=500 families · 16-week longitudinal study</div>
+    </div>
+
+    <div class="header-controls">
+
+      <!-- Live stat pills -->
+      <div class="stat-pills">
+        <div class="stat-pill"><span class="sp-val" id="pill-sessions">—</span><span class="sp-lbl">Sessions</span></div>
+        <div class="stat-pill"><span class="sp-val" id="pill-hrv">—</span><span class="sp-lbl">Avg HRV</span></div>
+        <div class="stat-pill"><span class="sp-val" id="pill-sync">—</span><span class="sp-lbl">Avg Sync</span></div>
+        <div class="stat-pill"><span class="sp-val" id="pill-flagged">—</span><span class="sp-lbl">Flagged</span></div>
+      </div>
+
+      <!-- Family filter -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Family</span>
+        <select id="family-select">
+          <option value="all">All Families</option>
+          <option value="F001">F001</option><option value="F002">F002</option>
+          <option value="F003">F003</option><option value="F004">F004</option>
+          <option value="F005">F005</option><option value="F006">F006</option>
+          <option value="F007">F007</option><option value="F008">F008</option>
+          <option value="F009">F009</option><option value="F010">F010</option>
+          <option value="F011">F011</option><option value="F012">F012</option>
+        </select>
+      </div>
+
+      <!-- Demographic filter -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Demographic</span>
+        <select id="demo-select">
+          <option value="all">All Demographics</option>
+          <option value="Emirati">Emirati</option>
+          <option value="South Asian expat">South Asian expat</option>
+          <option value="Arab expat">Arab expat</option>
+        </select>
+      </div>
+
+      <!-- Engagement filter -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Engagement</span>
+        <select id="engage-select">
+          <option value="all">All Levels</option>
+          <option value="High Engagement">High</option>
+          <option value="Moderate Engagement">Moderate</option>
+          <option value="Low Engagement">Low</option>
+        </select>
+      </div>
+
+      <!-- Week range slider -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Week Range</span>
+        <div class="range-container">
+          <div class="dual-range">
+            <div class="range-track"></div>
+            <div class="range-fill" id="range-fill"></div>
+            <input type="range" id="week-start" min="1" max="16" value="1" step="1" />
+            <input type="range" id="week-end"   min="1" max="16" value="16" step="1" />
+          </div>
+          <span class="range-label" id="range-label">W1–W16</span>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Search Family</span>
+        <input type="text" id="search-input" placeholder="e.g. F004" maxlength="4" />
+      </div>
+
+      <!-- Export -->
+      <button id="export-btn">⬇ Export CSV</button>
+
+    </div>
+  </header>
+
+  <!-- ── Stats Bar ──────────────────────────────────────────────── -->
+  <div id="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">High Engagement</span>
+      <span class="stat-value gold" id="sb-high">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Moderate</span>
+      <span class="stat-value" id="sb-mod">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Low Engagement</span>
+      <span class="stat-value alert" id="sb-low">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Flagged Sessions</span>
+      <span class="stat-value alert" id="sb-flag">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">HRV Trend</span>
+      <span class="stat-value" id="sb-trend">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Families Shown</span>
+      <span class="stat-value" id="sb-fams">—</span>
+    </div>
+  </div>
+
+  <!-- ── Row 2: Three Panels ───────────────────────────────────── -->
+  <div id="panels">
+
+    <!-- Panel A: HRV -->
+    <div class="panel" id="panel-a">
+      <div class="panel-header">
+        <div class="panel-title">HRV Trajectory · Bayesian Uncertainty</div>
+        <div class="panel-desc">Heart rate variability (HRV) — autonomic nervous system regulation proxy. Shaded band = 89% Bayesian credible interval.</div>
+      </div>
+      <div class="panel-body" id="panel-a-body">
+        <div id="annotation-box">
+          <span class="ann-dismiss" id="ann-dismiss">×</span>
+          <div class="ann-title">About the shaded band</div>
+          Shaded region = model confidence range. Wider band = fewer data points. Band narrows as study accumulates observations.
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-line" style="background:#009b8a"></div>
+          Family HRV mean
+        </div>
+        <div class="legend-item">
+          <div class="legend-band" style="background:#009b8a"></div>
+          89% credible interval
+        </div>
+        <div class="legend-item">
+          <div class="legend-diamond" style="background:#fb0f78"></div>
+          Flagged session
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel B: Violin -->
+    <div class="panel" id="panel-b">
+      <div class="panel-header">
+        <div class="panel-title">Sync Score · Demographic Distribution</div>
+        <div class="panel-desc">Synchrony score from MediaPipe pose landmark correlation across child-caregiver dyad. Click violin to filter.</div>
+      </div>
+      <div class="panel-body" id="panel-b-body"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#009b8a"></div>Emirati</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fb0f78"></div>South Asian expat</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#59b2d1"></div>Arab expat</div>
+        <div class="legend-item"><div class="legend-line" style="background:white"></div>Median · <span style="margin-left:4px">●</span>&nbsp;Mean</div>
+      </div>
+    </div>
+
+    <!-- Panel C: Heatmap -->
+    <div class="panel" id="panel-c">
+      <div class="panel-header">
+        <div class="panel-title">Session Engagement Heatmap</div>
+        <div class="panel-desc">Engagement from synchrony thresholds. White dots = researcher-flagged events. Click cell or family label to drill in.</div>
+      </div>
+      <div class="panel-body" id="panel-c-body"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-square" style="background:#009b8a"></div>High</div>
+        <div class="legend-item"><div class="legend-square" style="background:#59b2d1"></div>Moderate</div>
+        <div class="legend-item"><div class="legend-square" style="background:#fb0f78"></div>Low</div>
+        <div class="legend-item"><div class="legend-square" style="background:#1e0040"></div>No session</div>
+        <div class="legend-item"><div class="legend-dot" style="background:white;width:6px;height:6px"></div>Flagged</div>
+      </div>
+    </div>
+
+  </div><!-- /panels -->
+
+  <!-- ── Row 3: Detail View ────────────────────────────────────── -->
+  <div id="detail-row">
+
+    <div class="detail-panel">
+      <div class="detail-title">
+        Session Narrative
+        <span class="detail-close" id="detail-close">×</span>
+      </div>
+      <div class="detail-narrative" id="detail-narrative">
+        Select a data point in any panel to see a session narrative.
+      </div>
+    </div>
+
+    <div class="detail-panel">
+      <div class="detail-title">Family HRV Trajectory</div>
+      <div id="detail-hrv" style="width:100%; flex:1; min-height:0;"></div>
+    </div>
+
+    <div class="detail-panel">
+      <div class="detail-title">Engagement Over Time</div>
+      <div id="detail-engagement" style="width:100%; flex:1; min-height:0;"></div>
+    </div>
+
+  </div>
+
+</div><!-- /app -->
+
+<div id="info-footer">
+  N = 500 families · Abu Dhabi, UAE · In-home ecological conditions<br>
+  Bayesian temporal modeling: PyMC3 + TensorFlow Probability<br>
+  Pose estimation: MediaPipe (33 landmarks, 30fps)
+</div>
+
+<div id="tooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
